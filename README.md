@@ -15,9 +15,22 @@ One core serves three capability families and their combinations:
 
 All bundled data is **synthetic**.
 
-## Quick start (local, no Docker)
+## Quick start (one command)
 
-Requirements: Python 3.12+ and Node 20+.
+Requirements: Python 3.12+ and Node.js 20+.
+
+```bash
+git clone https://github.com/Ganesh9392/universal-ai.git
+cd universal-ai
+start.cmd        # Windows (or double-click it)
+./start.sh       # Linux / macOS
+```
+
+The first run creates the Python virtual environment, installs the backend and frontend dependencies, and creates `backend/.env`. It asks for an optional Groq API key; press Enter to skip it and use the rules engine. Later runs start straight away and reinstall dependencies only when `requirements.txt` or `package-lock.json` change. Open http://127.0.0.1:5173. On Windows the backend runs in its own window; close that window to stop it.
+
+API keys live only in `backend/.env`, which is git-ignored, so set the key again on each machine.
+
+## Manual start (local, no Docker)
 
 ```bash
 # backend
