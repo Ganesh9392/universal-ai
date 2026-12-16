@@ -1,0 +1,42 @@
+{
+  "id": "knowledge.answer",
+  "name": "Grounded Answer Generator",
+  "category": "knowledge",
+  "handler": "knowledge.answer",
+  "description": "Answers or summarizes strictly from retrieved passages with validated citations; abstains when evidence is insufficient.",
+  "consumes": [
+    {
+      "name": "passages",
+      "types": [
+        "retrieved_passages"
+      ],
+      "required": true
+    },
+    {
+      "name": "question",
+      "types": [
+        "user_request"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "grounded_answer"
+  ],
+  "permissions": [],
+  "uses_model": true,
+  "data_sensitivity": [
+    "internal",
+    "confidential",
+    "restricted"
+  ],
+  "execution": {
+    "timeout_seconds": 180,
+    "retry": {
+      "strategy": "safe_retry",
+      "max_attempts": 2
+    }
+  },
+  "verification": "citation_grounding",
+  "version": "1.0.0"
+}

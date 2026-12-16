@@ -1,0 +1,27 @@
+{
+  "id": "report.generate",
+  "name": "Report Generator",
+  "category": "reporting",
+  "handler": "report.generate",
+  "description": "Writes validated records to an Excel workbook (with a provenance sheet) or other results to JSON.",
+  "consumes": [
+    {
+      "name": "content",
+      "types": [
+        "validated_records",
+        "version_comparison",
+        "grounded_answer",
+        "policy_assessment"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "report_file"
+  ],
+  "permissions": [
+    "report.generate"
+  ],
+  "verification": "artifact_integrity",
+  "version": "1.0.0"
+}

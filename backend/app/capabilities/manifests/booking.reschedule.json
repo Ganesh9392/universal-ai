@@ -1,0 +1,47 @@
+{
+  "id": "booking.reschedule",
+  "name": "Booking Rescheduler",
+  "category": "action",
+  "handler": "booking.change",
+  "handler_config": {
+    "operation": "reschedule"
+  },
+  "connector": "sandbox-booking-v1",
+  "match_parameters": {
+    "operation": "reschedule"
+  },
+  "description": "Moves an existing booking to a new date/time in the source system. Requires explicit approval.",
+  "consumes": [
+    {
+      "name": "reference",
+      "types": [
+        "booking_reference"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "booking_change"
+  ],
+  "permissions": [
+    "booking.change"
+  ],
+  "side_effects": {
+    "external": true,
+    "writes_data": true,
+    "charges_payment": false,
+    "deletes_data": false,
+    "sends_communication": false,
+    "reversible": true
+  },
+  "approval": "confirm",
+  "verification": "connector_read_back",
+  "execution": {
+    "timeout_seconds": 30,
+    "retry": {
+      "strategy": "safe_retry",
+      "max_attempts": 3
+    }
+  },
+  "version": "1.0.0"
+}

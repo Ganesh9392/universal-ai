@@ -1,0 +1,98 @@
+# Meridian Execution Platform - full stack.
+#   cp .env.example .env   (set JWT_SECRET, SEED_PASSWORD, POSTGRES_PASSWORD, optional model keys)
+#   docker compose up --build            -> http://localhost:8080
+#   docker compose --profile qdrant --profile minio up   (optional vector DB / S3 storage)
+# Not verified in the development environment (Docker daemon was unavailable); see docs/IMPLEMENTATION_STATUS.md.
+name: meridian
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://meridian:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/meridian
+  OBJECT_STORAGE_DIR: /app/data/objects
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  SEED_PASSWORD: ${SEED_PASSWORD:?set SEED_PASSWORD}
+  SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+  CORS_ORIGINS: http://localhost:8080
+  REDIS_URL: redis://redis:6379/0
+  VECTOR_BACKEND: ${VECTOR_BACKEND:-sql}
+  QDRANT_URL: http://qdrant:6333
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+  OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+  OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: meridian
+      POSTGRES_USER: meridian
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meridian"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  backend:
+    build: { context: ., dockerfile: deploy/backend.Dockerfile }
+    environment:
+      <<: *backend-env
+      RUN_WORKER_IN_API: "false"
+    volumes: [objects:/app/data/objects]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    build: { context: ., dockerfile: deploy/backend.Dockerfile }
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+      SEED_ON_STARTUP: "false"
+    volumes: [objects:/app/data/objects]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build: { context: ., dockerfile: deploy/frontend.Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [backend]
+
+  qdrant:
+    profiles: [qdrant]
+    image: qdrant/qdrant:v1.16.2
+    volumes: [qdrant:/qdrant/storage]
+
+  minio:
+    profiles: [minio]
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-meridian}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-change-me-minio}
+    volumes: [minio:/data]
+
+  # Optional self-hosted model for RESTRICTED data (requires an NVIDIA GPU). Then set
+  # OPENAI_COMPAT_BASE_URL=http://vllm:8000/v1 and OPENAI_COMPAT_MODEL to the served model.
+  vllm:
+    profiles: [vllm]
+    image: vllm/vllm-openai:latest
+    command: ["--model", "${VLLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+volumes: { pgdata: {}, objects: {}, qdrant: {}, minio: {} }

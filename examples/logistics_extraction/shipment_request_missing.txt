@@ -1,0 +1,13 @@
+SHIPMENT REQUEST (SYNTHETIC)
+Customer Name: Rahul Desai
+Company: Desai Agro Exports
+Contact Phone: 98200-55555
+Origin City: Bengaluru
+Origin Pincode: 560100
+Destination City: Chennai
+Commodity: Packaged spices
+Package Type: Cartons
+No. of packages: 40
+Gross Weight: approx 1.5 tonnes
+Hazardous: No
+Pickup Date: 2026-12-23

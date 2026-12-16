@@ -1,0 +1,17 @@
+SHIPMENT REQUEST (SYNTHETIC)
+Customer Name: Priya Raman
+Company: Kaveri Textiles Pvt Ltd
+Contact Phone: +91 98450 12345
+Email: priya.raman@example.com
+Origin City: Bengaluru
+Origin Pincode: 560058
+Destination City: Chennai
+Destination Pincode: 600032
+Commodity: Cotton fabric rolls
+Package Type: Pallets
+No. of packages: 6
+Gross Weight: 1200 kg
+Dimensions: 120x100x110 cm each
+Hazardous: No
+Pickup Date: 2026-12-22
+Insurance: Yes

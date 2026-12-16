@@ -1,0 +1,16 @@
+OUTPATIENT CLINIC NOTE (SYNTHETIC - not a real patient)
+Patient Name: Arjun Mehta
+UHID: SYN-44821
+Age: 58 years
+Sex: Male
+Chief Complaint: Exertional chest discomfort
+Duration: 3 weeks
+BP: 148/92
+Past Medical History: Type 2 diabetes; Hypertension
+Medications:
+- Metformin 500 mg twice daily (continue)
+- Amlodipine 5 mg once daily - start
+- Atorvastatin 20 mg at night (started)
+Investigations: ECG, Lipid profile, HbA1c, Treadmill test
+Diagnosis: Stable angina (provisional, documented by treating physician)
+Follow-up: Review in 2 weeks with reports

@@ -1,0 +1,11 @@
+TAX INVOICE (SYNTHETIC)
+Invoice Number: INV-1001
+Invoice Date: 02/12/2026
+Vendor: Sharma Office Supplies
+Bill To: Acme Logistics
+GSTIN: 29ABCDE1234F1Z5
+Subtotal: 10,000.00
+GST Amount: 1,800.00
+Total Amount: 11,800.00
+Currency: INR
+Due Date: 31/12/2026

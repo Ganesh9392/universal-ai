@@ -1,0 +1,24 @@
+{
+  "schema_id": "invoice",
+  "version": "1.0.0",
+  "title": "Supplier invoice",
+  "domain": "finance",
+  "required_permission": "extraction.finance",
+  "sensitivity": "confidential",
+  "fields": [
+    {"name": "invoice_number", "type": "string", "required": true, "aliases": ["invoice number", "invoice no", "invoice #", "bill no"], "question": "What is the invoice number?"},
+    {"name": "invoice_date", "type": "date", "required": true, "aliases": ["invoice date", "bill date", "date of issue"], "question": "What is the invoice date?"},
+    {"name": "vendor_name", "type": "string", "required": true, "aliases": ["vendor", "supplier", "seller", "from"], "question": "Who is the vendor?"},
+    {"name": "buyer_name", "type": "string", "required": false, "aliases": ["buyer", "bill to", "customer"]},
+    {"name": "gstin", "type": "string", "required": false, "aliases": ["gstin", "gst no", "gst number"]},
+    {"name": "subtotal", "type": "number", "required": false, "aliases": ["subtotal", "sub total", "taxable value"]},
+    {"name": "tax_amount", "type": "number", "required": false, "aliases": ["tax amount", "gst amount", "tax", "gst"]},
+    {"name": "total_amount", "type": "number", "required": true, "aliases": ["total amount", "grand total", "amount due", "total"], "question": "What is the invoice total?"},
+    {"name": "currency", "type": "enum", "required": false, "enum": ["INR", "USD", "EUR"], "synonyms": {"rs": "INR", "rupees": "INR", "₹": "INR", "$": "USD", "dollars": "USD", "euro": "EUR"}, "aliases": ["currency"]},
+    {"name": "due_date", "type": "date", "required": false, "aliases": ["due date", "payment due"]}
+  ],
+  "rules": [
+    {"type": "sum_equals", "fields": ["subtotal", "tax_amount"], "target": "total_amount", "tolerance": 0.5,
+     "message": "subtotal + tax_amount does not equal total_amount"}
+  ]
+}

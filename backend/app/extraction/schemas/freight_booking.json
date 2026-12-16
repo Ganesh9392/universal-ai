@@ -1,0 +1,18 @@
+{
+  "schema_id": "freight_booking",
+  "version": "1.0.0",
+  "title": "Freight transport booking request",
+  "domain": "freight",
+  "required_permission": "booking.search",
+  "sensitivity": "confidential",
+  "fields": [
+    {"name": "origin_city", "type": "string", "required": true, "aliases": ["origin city", "origin", "pickup city"], "patterns": ["\\bfrom\\s+(@city)\\b"], "question": "Which city is the pickup in?"},
+    {"name": "destination_city", "type": "string", "required": true, "aliases": ["destination city", "destination", "delivery city"], "patterns": ["\\bto\\s+(@city)\\b"], "question": "Which city is the destination?"},
+    {"name": "pickup_date", "type": "date", "required": true, "aliases": ["pickup date", "pickup"], "patterns": ["@date"], "question": "What is the pickup date?"},
+    {"name": "weight_kg", "type": "number", "unit": "kg", "required": true, "aliases": ["weight", "gross weight"], "patterns": ["\\b(\\d[\\d,]*(?:\\.\\d+)?\\s*(?:kg|kgs|tonnes?|tons?))\\b"], "question": "What is the total weight in kg?"},
+    {"name": "package_count", "type": "integer", "required": false, "aliases": ["packages", "package count"]},
+    {"name": "hazardous", "type": "boolean", "required": true, "aliases": ["hazardous", "dangerous goods"], "question": "Is the cargo hazardous (yes/no)?"},
+    {"name": "vehicle_type", "type": "enum", "required": false, "enum": ["lcv", "truck_14ft", "truck_20ft", "truck_32ft", "container_20ft", "container_40ft"], "synonyms": {"tempo": "lcv", "14ft": "truck_14ft", "20ft": "truck_20ft", "32ft": "truck_32ft"}, "aliases": ["vehicle type", "vehicle"]},
+    {"name": "commodity", "type": "string", "required": false, "aliases": ["commodity", "goods"]}
+  ]
+}

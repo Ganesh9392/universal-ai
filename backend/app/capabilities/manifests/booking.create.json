@@ -1,0 +1,48 @@
+{
+  "id": "booking.create",
+  "name": "Booking Creator",
+  "category": "action",
+  "handler": "booking.create",
+  "connector": "sandbox-booking-v1",
+  "description": "Creates the booking/order in the source system using an idempotency key. Requires explicit approval.",
+  "consumes": [
+    {
+      "name": "selection",
+      "types": [
+        "booking_selection"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "booking_confirmation"
+  ],
+  "permissions": [
+    "booking.create"
+  ],
+  "domains": [
+    "florist",
+    "clinic",
+    "freight"
+  ],
+  "side_effects": {
+    "external": true,
+    "writes_data": true,
+    "charges_payment": false,
+    "deletes_data": false,
+    "sends_communication": false,
+    "reversible": true
+  },
+  "approval": "confirm",
+  "idempotent": true,
+  "compensation_capability": "booking.cancel",
+  "verification": "connector_read_back",
+  "execution": {
+    "timeout_seconds": 30,
+    "retry": {
+      "strategy": "safe_retry",
+      "max_attempts": 3
+    }
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "document.parse",
+  "name": "Document Reader",
+  "category": "document",
+  "handler": "document.parse",
+  "description": "Reads uploaded documents into text with page offsets. Images/scanned PDFs are reported as needing OCR.",
+  "consumes": [
+    {
+      "name": "files",
+      "types": [
+        "uploaded_files"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "document_texts"
+  ],
+  "permissions": [
+    "document.read"
+  ],
+  "data_sensitivity": [
+    "confidential",
+    "restricted"
+  ],
+  "verification": "document_integrity",
+  "cost_hint": 0.5,
+  "documentation": "Supported: PDF (text layer), DOCX, TXT, MD, CSV, XLSX, HTML, JSON.",
+  "version": "1.0.0"
+}

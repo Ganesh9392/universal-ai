@@ -1,0 +1,35 @@
+{
+  "id": "knowledge.retrieve",
+  "name": "Hybrid Knowledge Retriever",
+  "category": "knowledge",
+  "handler": "knowledge.retrieve",
+  "description": "Authorized hybrid retrieval (BM25 + vector, RRF, rerank) from one collection, or from the task's uploaded documents.",
+  "consumes": [
+    {
+      "name": "query",
+      "types": [
+        "user_request"
+      ],
+      "required": true
+    },
+    {
+      "name": "documents",
+      "types": [
+        "document_texts"
+      ],
+      "required": false
+    }
+  ],
+  "produces": [
+    "retrieved_passages"
+  ],
+  "permissions": [],
+  "data_sensitivity": [
+    "internal",
+    "confidential",
+    "restricted"
+  ],
+  "verification": "retrieval_authorization",
+  "documentation": "Collection permission is enforced per collection (preflight and at runtime).",
+  "version": "1.0.0"
+}

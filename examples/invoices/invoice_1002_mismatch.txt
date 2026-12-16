@@ -1,0 +1,8 @@
+TAX INVOICE (SYNTHETIC)
+Invoice Number: INV-1002
+Invoice Date: 05/12/2026
+Vendor: Bright Print House
+Subtotal: 4,000.00
+GST Amount: 720.00
+Total Amount: 4,820.00
+Currency: INR

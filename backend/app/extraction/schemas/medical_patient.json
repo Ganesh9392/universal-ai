@@ -1,0 +1,29 @@
+{
+  "schema_id": "medical_patient",
+  "version": "1.0.0",
+  "title": "Medical patient information",
+  "domain": "medical",
+  "required_permission": "extraction.medical",
+  "sensitivity": "restricted",
+  "notes": "Administrative/clinical documentation capture only. Diagnosis and medication actions are captured only when explicitly documented; nothing is inferred.",
+  "fields": [
+    {"name": "patient_name", "type": "string", "required": true, "aliases": ["patient name", "name of patient", "patient"], "label_only_aliases": ["name"], "question": "What is the patient's full name?"},
+    {"name": "patient_id", "type": "string", "required": true, "aliases": ["patient id", "mrn", "uhid", "patient no", "patient number", "hospital id", "registration no"], "question": "What is the patient ID / MRN?"},
+    {"name": "age", "type": "integer", "required": true, "aliases": ["age"], "question": "What is the patient's age in years?"},
+    {"name": "sex", "type": "enum", "required": true, "enum": ["male", "female", "other"], "synonyms": {"m": "male", "f": "female", "man": "male", "woman": "female", "boy": "male", "girl": "female"}, "aliases": ["sex", "gender"], "question": "What is the patient's sex (male/female/other)?"},
+    {"name": "chief_complaint", "type": "text", "required": true, "aliases": ["chief complaint", "presenting complaint", "complaint", "c/o", "reason for visit"], "question": "What is the chief complaint?"},
+    {"name": "duration", "type": "string", "required": false, "aliases": ["duration", "duration of symptoms", "since"]},
+    {"name": "blood_pressure", "type": "blood_pressure", "required": false, "aliases": ["blood pressure", "bp"]},
+    {"name": "medical_history", "type": "string_list", "required": false, "aliases": ["medical history", "past medical history", "pmh", "past history"]},
+    {"name": "medications", "type": "list", "required": false, "aliases": ["medications", "medication", "current medications", "drugs", "rx", "prescription"],
+     "item_fields": [
+        {"name": "name", "type": "string", "required": true},
+        {"name": "dose", "type": "string", "required": false},
+        {"name": "frequency", "type": "string", "required": false},
+        {"name": "action", "type": "enum", "required": false, "enum": ["start", "continue", "stop"]}
+     ]},
+    {"name": "investigations", "type": "string_list", "required": false, "aliases": ["investigations", "investigation", "labs", "lab tests", "tests ordered", "tests"]},
+    {"name": "diagnosis", "type": "text", "required": false, "explicit_only": true, "aliases": ["diagnosis", "final diagnosis", "provisional diagnosis", "assessment", "impression"]},
+    {"name": "follow_up", "type": "text", "required": false, "aliases": ["follow-up", "follow up", "followup", "review", "next visit"]}
+  ]
+}

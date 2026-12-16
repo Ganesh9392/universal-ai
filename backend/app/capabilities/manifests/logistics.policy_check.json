@@ -1,0 +1,34 @@
+{
+  "id": "logistics.policy_check",
+  "name": "Logistics Policy Checker",
+  "category": "general",
+  "handler": "policy.rule_check",
+  "description": "Checks a validated shipment against declarative policy rules, citing retrieved policy text.",
+  "consumes": [
+    {
+      "name": "record",
+      "types": [
+        "validated_records"
+      ],
+      "required": true
+    },
+    {
+      "name": "policy",
+      "types": [
+        "policy_passages"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "policy_assessment"
+  ],
+  "permissions": [
+    "knowledge.policy.read"
+  ],
+  "domains": [
+    "logistics"
+  ],
+  "verification": "policy_citation",
+  "version": "1.0.0"
+}

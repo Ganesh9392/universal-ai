@@ -1,0 +1,13 @@
+{
+  "schema_id": "booking_reference",
+  "version": "1.0.0",
+  "title": "Reference to an existing booking",
+  "domain": "booking",
+  "required_permission": "booking.change",
+  "sensitivity": "internal",
+  "fields": [
+    {"name": "booking_id", "type": "string", "required": true, "aliases": ["booking id", "booking reference", "order id", "appointment id"], "patterns": ["\\b(SBX-[A-Z0-9]{6,})\\b"], "question": "What is the booking ID (e.g. SBX-XXXXXXXX)?"},
+    {"name": "new_date", "type": "date", "required": false, "aliases": ["new date"], "patterns": ["\\bto\\s+(@date)"]},
+    {"name": "new_time", "type": "time", "required": false, "aliases": ["new time"], "patterns": ["\\bat\\s+(@time)"]}
+  ]
+}

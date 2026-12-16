@@ -1,0 +1,18 @@
+{
+  "schema_id": "florist_order",
+  "version": "1.0.0",
+  "title": "Florist order request",
+  "domain": "florist",
+  "required_permission": "booking.search",
+  "sensitivity": "internal",
+  "fields": [
+    {"name": "product", "type": "enum", "required": true, "enum": ["roses", "lilies", "orchids", "tulips", "carnations", "mixed"], "synonyms": {"rose": "roses", "lily": "lilies", "orchid": "orchids", "tulip": "tulips", "carnation": "carnations", "mixed flowers": "mixed"}, "aliases": ["flower", "flowers", "product"], "patterns": ["\\b(roses?|lil(?:y|ies)|orchids?|tulips?|carnations?|mixed flowers)\\b"], "question": "Which flowers would you like (roses, lilies, orchids, tulips, carnations, mixed)?"},
+    {"name": "color", "type": "string", "required": false, "aliases": ["colour", "color"], "patterns": ["\\b(red|white|pink|yellow|orange|purple)\\b"]},
+    {"name": "quantity", "type": "integer", "required": true, "aliases": ["quantity", "number of stems", "stems"], "patterns": ["\\b(\\d{1,4})\\s+(?:[a-z]+\\s+)?(?:roses?|lil(?:y|ies)|orchids?|tulips?|carnations?|stems|flowers)\\b"], "question": "How many stems should the bouquet have?"},
+    {"name": "delivery_date", "type": "date", "required": true, "aliases": ["delivery date", "deliver on", "date"], "patterns": ["@date"], "question": "On which date should it be delivered?"},
+    {"name": "delivery_city", "type": "string", "required": true, "aliases": ["delivery city", "city"], "patterns": ["\\b(?:to|in|at)\\s+(@city)\\b", "\\b(@city)\\b"], "question": "Which city should it be delivered to?"},
+    {"name": "delivery_address", "type": "text", "required": true, "aliases": ["delivery address", "address", "deliver to", "delivered to", "deliver at", "send to"], "question": "What is the full delivery address?"},
+    {"name": "recipient_name", "type": "string", "required": false, "aliases": ["recipient name", "recipient"]},
+    {"name": "gift_message", "type": "text", "required": false, "aliases": ["gift message", "card message", "message"]}
+  ]
+}

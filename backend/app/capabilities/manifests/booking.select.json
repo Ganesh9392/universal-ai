@@ -1,0 +1,29 @@
+{
+  "id": "booking.select",
+  "name": "Offer Selector",
+  "category": "action",
+  "handler": "booking.select",
+  "description": "Deterministically selects the best offer on the requested date.",
+  "consumes": [
+    {
+      "name": "offers",
+      "types": [
+        "booking_offers"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "booking_selection"
+  ],
+  "permissions": [
+    "booking.search"
+  ],
+  "domains": [
+    "florist",
+    "clinic",
+    "freight"
+  ],
+  "verification": "selection_consistency",
+  "version": "1.0.0"
+}

@@ -1,0 +1,18 @@
+{
+  "schema_id": "doctor_appointment",
+  "version": "1.0.0",
+  "title": "Doctor appointment request",
+  "domain": "clinic",
+  "required_permission": "booking.search",
+  "sensitivity": "confidential",
+  "notes": "Administrative scheduling only. The platform does not diagnose or recommend treatment.",
+  "fields": [
+    {"name": "specialty", "type": "enum", "required": true, "enum": ["cardiology", "dermatology", "general_medicine", "orthopedics", "pediatrics", "neurology"], "synonyms": {"cardiologist": "cardiology", "heart specialist": "cardiology", "dermatologist": "dermatology", "skin specialist": "dermatology", "general physician": "general_medicine", "gp": "general_medicine", "physician": "general_medicine", "orthopedic": "orthopedics", "orthopaedic": "orthopedics", "pediatrician": "pediatrics", "paediatrician": "pediatrics", "neurologist": "neurology"}, "aliases": ["specialty", "speciality", "department"], "patterns": ["\\b(cardiolog\\w*|heart specialist|dermatolog\\w*|orthop\\w*|p(?:a)?ediatric\\w*|neurolog\\w*|general physician)\\b"], "question": "Which specialty do you need (e.g. cardiology, dermatology)?"},
+    {"name": "city", "type": "string", "required": true, "aliases": ["city", "location"], "patterns": ["\\b(?:in|at|near)\\s+(@city)\\b", "\\b(@city)\\b"], "question": "In which city should the appointment be?"},
+    {"name": "preferred_date", "type": "date", "required": true, "aliases": ["preferred date", "appointment date", "date"], "patterns": ["@date"], "question": "What date would you prefer?"},
+    {"name": "preferred_time", "type": "time", "required": false, "aliases": ["preferred time", "time"], "patterns": ["@time"]},
+    {"name": "patient_name", "type": "string", "required": true, "aliases": ["patient name", "patient"], "patterns": ["\\b(?:for|patient)\\s+(?:patient\\s+)?((?-i:[A-Z][a-z]+(?:\\s+[A-Z][a-z]+){1,3}))"], "question": "What is the patient's full name?"},
+    {"name": "patient_phone", "type": "phone", "required": true, "aliases": ["patient phone", "phone", "mobile", "contact number"], "patterns": ["@phone"], "question": "What phone number should the clinic use?"},
+    {"name": "reason", "type": "text", "required": false, "aliases": ["reason", "reason for visit"]}
+  ]
+}

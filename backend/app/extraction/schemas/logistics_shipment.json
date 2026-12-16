@@ -1,0 +1,27 @@
+{
+  "schema_id": "logistics_shipment",
+  "version": "1.0.0",
+  "title": "Logistics shipment request",
+  "domain": "logistics",
+  "required_permission": "extraction.logistics",
+  "sensitivity": "confidential",
+  "fields": [
+    {"name": "customer_name", "type": "string", "required": true, "aliases": ["customer name", "contact person", "contact name", "consignor name", "customer"], "question": "Who is the customer (contact person name)?"},
+    {"name": "company", "type": "string", "required": false, "aliases": ["company name", "company", "organisation", "organization", "firm"]},
+    {"name": "contact_phone", "type": "phone", "required": true, "aliases": ["contact phone", "phone number", "contact number", "mobile", "phone", "tel"], "patterns": ["@phone"], "question": "What is the contact phone number?"},
+    {"name": "contact_email", "type": "email", "required": false, "aliases": ["contact email", "email", "e-mail"], "patterns": ["@email"]},
+    {"name": "origin_city", "type": "string", "required": true, "aliases": ["origin city", "pickup city", "from city", "origin"], "label_only_aliases": ["from"], "patterns": ["\\bfrom\\s+(@city)\\b"], "question": "Which city is the shipment picked up from?"},
+    {"name": "origin_pincode", "type": "pincode", "required": true, "aliases": ["origin pincode", "origin pin code", "origin pin", "pickup pincode", "from pincode"], "question": "What is the origin PIN code?"},
+    {"name": "destination_city", "type": "string", "required": true, "aliases": ["destination city", "delivery city", "to city", "destination"], "label_only_aliases": ["to"], "patterns": ["\\bto\\s+(@city)\\b"], "question": "Which city is the shipment going to?"},
+    {"name": "destination_pincode", "type": "pincode", "required": true, "aliases": ["destination pincode", "destination pin code", "destination pin", "delivery pincode", "to pincode"], "question": "What is the destination PIN code?"},
+    {"name": "commodity", "type": "string", "required": true, "aliases": ["commodity", "goods description", "goods", "material", "cargo", "contents"], "question": "What goods (commodity) are being shipped?"},
+    {"name": "package_type", "type": "enum", "required": true, "enum": ["box", "carton", "pallet", "crate", "drum", "bag", "envelope"], "synonyms": {"boxes": "box", "cartons": "carton", "pallets": "pallet", "crates": "crate", "drums": "drum", "bags": "bag", "skid": "pallet"}, "aliases": ["package type", "packaging", "packing type"], "question": "What is the package type (box, carton, pallet, crate, drum, bag, envelope)?"},
+    {"name": "package_count", "type": "integer", "required": true, "aliases": ["package count", "number of packages", "no. of packages", "no of packages", "packages", "pieces"], "question": "How many packages are there?"},
+    {"name": "weight_kg", "type": "number", "unit": "kg", "required": true, "aliases": ["gross weight", "total weight", "weight kg", "weight"], "question": "What is the total weight in kg?"},
+    {"name": "dimensions", "type": "string", "required": false, "aliases": ["dimensions", "dims", "size"]},
+    {"name": "hazardous", "type": "boolean", "required": true, "aliases": ["hazardous goods", "hazardous", "dangerous goods", "hazmat"], "question": "Is the shipment hazardous (yes/no)?"},
+    {"name": "pickup_date", "type": "date", "required": true, "aliases": ["pickup date", "pick-up date", "collection date", "dispatch date", "pickup"], "question": "What is the pickup date?"},
+    {"name": "vehicle_type", "type": "enum", "required": false, "enum": ["lcv", "truck_14ft", "truck_20ft", "truck_32ft", "container_20ft", "container_40ft"], "synonyms": {"tempo": "lcv", "light commercial vehicle": "lcv", "14ft": "truck_14ft", "14 ft": "truck_14ft", "20ft": "truck_20ft", "20 ft": "truck_20ft", "32ft": "truck_32ft", "32 ft": "truck_32ft", "20ft container": "container_20ft", "40ft container": "container_40ft"}, "aliases": ["vehicle type", "vehicle", "truck type"]},
+    {"name": "insurance_required", "type": "boolean", "required": false, "aliases": ["insurance required", "transit insurance", "insurance"]}
+  ]
+}

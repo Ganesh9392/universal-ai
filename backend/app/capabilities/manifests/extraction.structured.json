@@ -1,0 +1,37 @@
+{
+  "id": "extraction.structured",
+  "name": "Structured Information Extractor",
+  "category": "extraction",
+  "handler": "extraction.structured",
+  "description": "Extracts a schema-defined record with field-level provenance (LLM with grounding checks, or deterministic rules).",
+  "consumes": [
+    {
+      "name": "source",
+      "types": [
+        "document_texts",
+        "user_request"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "extracted_records"
+  ],
+  "permissions": [
+    "extraction.run"
+  ],
+  "data_sensitivity": [
+    "confidential",
+    "restricted"
+  ],
+  "uses_model": true,
+  "execution": {
+    "timeout_seconds": 180,
+    "retry": {
+      "strategy": "safe_retry",
+      "max_attempts": 2
+    }
+  },
+  "verification": "provenance_grounding",
+  "version": "1.0.0"
+}

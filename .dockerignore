@@ -1,0 +1,9 @@
+**/.venv
+**/node_modules
+**/__pycache__
+backend/data
+frontend/dist
+frontend/e2e-data
+frontend/test-results
+.env
+backend/.env

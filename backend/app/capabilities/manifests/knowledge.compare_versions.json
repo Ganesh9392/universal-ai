@@ -1,0 +1,22 @@
+{
+  "id": "knowledge.compare_versions",
+  "name": "Document Version Comparator",
+  "category": "knowledge",
+  "handler": "knowledge.compare_versions",
+  "description": "Lists every version of a document group (status, dates, gaps) and diffs two versions with chunk citations.",
+  "consumes": [
+    {
+      "name": "query",
+      "types": [
+        "user_request"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "version_comparison"
+  ],
+  "permissions": [],
+  "verification": "version_provenance",
+  "version": "1.0.0"
+}

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-100 text-slate-900 antialiased; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
+.scroll-thin { scrollbar-width: thin; }
+.tab-active { @apply border-indigo-600 text-indigo-700; }

@@ -1,0 +1,41 @@
+{
+  "id": "booking.search",
+  "name": "Availability Search",
+  "category": "action",
+  "handler": "booking.search",
+  "connector": "sandbox-booking-v1",
+  "description": "Searches the booking connector for availability on the requested date; offers alternatives when unavailable.",
+  "consumes": [
+    {
+      "name": "request",
+      "types": [
+        "booking_request"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "booking_offers"
+  ],
+  "permissions": [
+    "booking.search"
+  ],
+  "domains": [
+    "florist",
+    "clinic",
+    "freight"
+  ],
+  "side_effects": {
+    "external": true,
+    "writes_data": false
+  },
+  "verification": "offer_consistency",
+  "execution": {
+    "timeout_seconds": 30,
+    "retry": {
+      "strategy": "safe_retry",
+      "max_attempts": 3
+    }
+  },
+  "version": "1.0.0"
+}

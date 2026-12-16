@@ -1,0 +1,24 @@
+{
+  "id": "booking.parse_reference",
+  "name": "Booking Reference Resolver",
+  "category": "action",
+  "handler": "booking.parse_reference",
+  "description": "Identifies an existing booking and the requested new date/time from the user's message.",
+  "consumes": [
+    {
+      "name": "source",
+      "types": [
+        "user_request"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "booking_reference"
+  ],
+  "permissions": [
+    "booking.change"
+  ],
+  "verification": "reference_exists",
+  "version": "1.0.0"
+}

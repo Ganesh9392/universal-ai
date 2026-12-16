@@ -1,0 +1,28 @@
+{
+  "id": "extraction.validate",
+  "name": "Extraction Validator & Clarifier",
+  "category": "extraction",
+  "handler": "extraction.validate",
+  "description": "Pydantic validation, missing-field detection, and conversational clarification/correction until complete.",
+  "consumes": [
+    {
+      "name": "records",
+      "types": [
+        "extracted_records"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "validated_records"
+  ],
+  "permissions": [
+    "extraction.run"
+  ],
+  "data_sensitivity": [
+    "confidential",
+    "restricted"
+  ],
+  "verification": "pydantic_schema_validation",
+  "version": "1.0.0"
+}

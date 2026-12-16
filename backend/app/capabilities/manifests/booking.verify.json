@@ -1,0 +1,37 @@
+{
+  "id": "booking.verify",
+  "name": "Booking Verifier",
+  "category": "action",
+  "handler": "booking.verify",
+  "connector": "sandbox-booking-v1",
+  "description": "Independently reads the booking back from the source system and checks id, item, date, time and status.",
+  "consumes": [
+    {
+      "name": "booking",
+      "types": [
+        "booking_confirmation",
+        "booking_change"
+      ],
+      "required": true
+    },
+    {
+      "name": "selection",
+      "types": [
+        "booking_selection"
+      ],
+      "required": false
+    }
+  ],
+  "produces": [
+    "booking_verification"
+  ],
+  "permissions": [
+    "booking.search"
+  ],
+  "side_effects": {
+    "external": true,
+    "writes_data": false
+  },
+  "verification": "connector_read_back",
+  "version": "1.0.0"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "knowledge.retrieve_policy",
+  "name": "Policy Retriever",
+  "category": "knowledge",
+  "handler": "knowledge.retrieve",
+  "handler_config": {
+    "collection": "logistics_policies",
+    "query_template": "shipping policy {commodity} hazardous {hazardous} weight {weight_kg} kg insurance pallet dimensions pickup lead time contact email"
+  },
+  "description": "Retrieves the organisation's logistics policy passages relevant to a validated shipment record.",
+  "consumes": [
+    {
+      "name": "query",
+      "types": [
+        "validated_records"
+      ],
+      "required": true
+    }
+  ],
+  "produces": [
+    "policy_passages"
+  ],
+  "permissions": [
+    "knowledge.policy.read"
+  ],
+  "domains": [
+    "logistics"
+  ],
+  "verification": "retrieval_authorization",
+  "version": "1.0.0"
+}

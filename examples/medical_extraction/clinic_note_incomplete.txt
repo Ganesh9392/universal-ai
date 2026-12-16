@@ -1,0 +1,9 @@
+CLINIC NOTE (SYNTHETIC - not a real patient)
+Patient Name: Sunita Verma
+Age: 45
+Chief Complaint: Recurrent headaches
+Duration: 2 months
+BP: 128/84
+Medications:
+- Paracetamol 500 mg as needed
+Follow-up: 1 month

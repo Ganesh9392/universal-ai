@@ -1,0 +1,18 @@
+{
+  "version": "2026.1",
+  "description": "Declarative rules derived from the (synthetic) Acme Logistics Shipping Policy. Each rule cites the policy section it comes from via retrieval.",
+  "rules": [
+    {"id": "LP-01", "severity": "blocking", "when": {"field": "pickup_date", "op": "lead_days_lt", "value": 2},
+     "finding": "Pickup must be requested at least 48 hours in advance.", "cite_terms": ["48 hours", "lead time"]},
+    {"id": "LP-02", "severity": "warning", "when": {"field": "weight_kg", "op": "gt_and_not", "value": 1000, "other": "insurance_required"},
+     "finding": "Shipments above 1,000 kg must carry transit insurance; insurance is not confirmed.", "cite_terms": ["1,000 kg", "insurance"]},
+    {"id": "LP-03", "severity": "action_required", "when": {"field": "hazardous", "op": "eq", "value": true},
+     "finding": "Hazardous goods need a Dangerous Goods declaration and a hazmat-certified carrier.", "cite_terms": ["dangerous goods", "declaration"]},
+    {"id": "LP-04", "severity": "warning", "when": {"field": "contact_email", "op": "missing"},
+     "finding": "A contact email is required for shipment notifications.", "cite_terms": ["email", "notification"]},
+    {"id": "LP-05", "severity": "warning", "when": {"field": "package_type", "op": "and_missing", "value": "pallet", "other": "dimensions"},
+     "finding": "Palletised shipments must declare pallet dimensions.", "cite_terms": ["pallet", "dimensions"]},
+    {"id": "LP-06", "severity": "blocking", "when": {"field": "weight_kg", "op": "gt", "value": 20000},
+     "finding": "Single shipments above 20,000 kg require a dedicated project-cargo contract.", "cite_terms": ["20,000 kg", "project cargo"]}
+  ]
+}

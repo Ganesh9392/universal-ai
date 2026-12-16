@@ -1,0 +1,37 @@
+{
+  "id": "booking.prepare_request",
+  "name": "Booking Request Builder",
+  "category": "action",
+  "handler": "booking.prepare_request",
+  "description": "Builds and validates booking parameters from the request or an upstream validated record; asks for missing details.",
+  "consumes": [
+    {
+      "name": "source",
+      "types": [
+        "validated_records",
+        "user_request"
+      ],
+      "required": true
+    },
+    {
+      "name": "policy",
+      "types": [
+        "policy_assessment"
+      ],
+      "required": false
+    }
+  ],
+  "produces": [
+    "booking_request"
+  ],
+  "permissions": [
+    "booking.search"
+  ],
+  "domains": [
+    "florist",
+    "clinic",
+    "freight"
+  ],
+  "verification": "booking_request_completeness",
+  "version": "1.0.0"
+}
