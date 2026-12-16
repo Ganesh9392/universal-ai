@@ -14,7 +14,8 @@ export default defineConfig({
     {
       command: `${py} -m uvicorn app.main:app --port 8000 --app-dir ../backend`,
       url: "http://127.0.0.1:8000/api/v1/health/live",
-      env: { DATABASE_URL: db, OBJECT_STORAGE_DIR: "./e2e-data/objects", RUN_WORKER_IN_API: "true" },
+      // HOSTED_LLM_API_KEY / ANTHROPIC_API_KEY blanked: e2e runs on the deterministic rules engine, never a paid/limited API.
+      env: { DATABASE_URL: db, OBJECT_STORAGE_DIR: "./e2e-data/objects", RUN_WORKER_IN_API: "true", HOSTED_LLM_API_KEY: "", ANTHROPIC_API_KEY: "" },
       reuseExistingServer: false,
       timeout: 60_000,
     },

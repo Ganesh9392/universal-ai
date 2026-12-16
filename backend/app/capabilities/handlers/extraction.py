@@ -9,8 +9,8 @@ from __future__ import annotations
 from app.capabilities.base import CapabilityHandler, ExecutionContext
 from app.contracts.evidence import Check, VerificationResult
 from app.core.exceptions import AuthorizationError, NeedsInput
-from app.extraction.engine import (extract, get_schema, ground_llm_values, llm_output_schema, merge_corrections,
-                                   questions_for)
+from app.extraction.engine import (combine_records, extract, get_schema, ground_llm_values, llm_output_schema,
+                                   merge_corrections, questions_for)
 from app.extraction.normalization import to_date
 from app.intelligence.model_gateway import call_structured
 
@@ -47,10 +47,12 @@ class StructuredExtractionHandler(CapabilityHandler):
                 ctx.db, purpose="extraction", sensitivity=sd.sensitivity, system=EXTRACTION_SYSTEM,
                 prompt=f"Schema: {sd.title}\nReference date: {ref or 'unknown'}\n<document>\n{text}\n</document>",
                 schema=llm_output_schema(sd), task_id=ctx.task_id, run_id=ctx.run_id)
+            rules_rec = extract(sd, text, source=source, reference_date=ref, mode=mode)
             if res is None:
-                rec = extract(sd, text, source=source, reference_date=ref, mode=mode)
+                rec = rules_rec
             else:
-                rec = ground_llm_values(sd, text, res.data, source=source, reference_date=ref)
+                rec = combine_records(sd, ground_llm_values(sd, text, res.data, source=source, reference_date=ref),
+                                      rules_rec)
                 rec["model"] = {"provider": res.provider, "model": res.model}
             records.append(rec)
         ctx.emit("capability.note", {"message": f"Extracted {len(records)} record(s) using "

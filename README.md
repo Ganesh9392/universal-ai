@@ -35,7 +35,13 @@ npm run dev                                             # http://localhost:5173 
 
 Sign in as `admin`, `ops`, `clinician`, `archivist`, `viewer` or `globex` (second tenant). The password is `SEED_PASSWORD`, which defaults to `ChangeMe!123` for local development only. Configuration is read from the environment or `backend/.env`; see `.env.example`.
 
-Without model keys, interpretation, extraction and answers use a deterministic rules engine. It is labelled as such in the UI and never presented as LLM output. Set `ANTHROPIC_API_KEY` (confidential data and below) or `OPENAI_COMPAT_BASE_URL`/`OPENAI_COMPAT_MODEL` for a self-hosted vLLM (restricted data) to enable model routing.
+**Models.** Without model keys, interpretation, extraction and answers use a deterministic rules engine. It is labelled as such in the UI and never presented as LLM output. To use an LLM, put a key in `backend/.env` (git-ignored) and restart the backend:
+
+* `HOSTED_LLM_API_KEY`: Groq, free key at https://console.groq.com/keys. Default model `openai/gpt-oss-120b`; used for internal and confidential data.
+* `ANTHROPIC_API_KEY`: Claude, used for internal and confidential data.
+* `OPENAI_COMPAT_BASE_URL` / `OPENAI_COMPAT_MODEL`: a self-hosted vLLM, the only LLM allowed for restricted data such as HSS charts.
+
+Model output is always schema-checked and falls back to the rules engine on any failure.
 
 ## Docker Compose
 
@@ -58,7 +64,7 @@ The services are postgres, redis, backend (which runs migrations on start), a se
 ## Tests
 
 ```bash
-cd backend && .venv/Scripts/python -m pytest tests -q          # 42 tests
+cd backend && .venv/Scripts/python -m pytest tests -q          # 54 tests
 cd backend && .venv/Scripts/python scripts/run_evaluation.py core
 cd frontend && npx tsc -b && npx playwright test               # 3 browser tests (uses installed Edge)
 ```

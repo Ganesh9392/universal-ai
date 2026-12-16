@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
+from jsonschema import Draft202012Validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -100,6 +101,8 @@ class AnthropicProvider:
             raise ModelProviderError(f"Anthropic API error {exc.status_code}") from exc
         except a.APIConnectionError as exc:
             raise ModelProviderError("Could not reach the Anthropic API") from exc
+        except a.AnthropicError as exc:  # any other SDK error: fail this route, let routing fall back
+            raise ModelProviderError(f"Anthropic SDK error: {type(exc).__name__}") from exc
         if resp.stop_reason == "refusal":
             raise ModelProviderError("The model declined this request", details={"stop_reason": "refusal"})
         if resp.stop_reason == "max_tokens":
@@ -114,59 +117,140 @@ class AnthropicProvider:
         return StructuredResult(data, "anthropic", resp.model, resp.usage.input_tokens, resp.usage.output_tokens)
 
     def health(self) -> dict:
-        self.client.models.retrieve(self.model)
-        return {"ok": True}
+        """Authenticated metadata lookup for the configured model; makes no generation request."""
+        a = self._anthropic
+        try:
+            m = self.client.models.retrieve(self.model)
+        except a.AuthenticationError:
+            return {"ok": False, "error": "Anthropic rejected the API key"}
+        except a.NotFoundError:
+            return {"ok": False, "error": f"Model {self.model} is not available to this key"}
+        except a.APIConnectionError:
+            return {"ok": False, "error": "Could not reach the Anthropic API"}
+        except a.AnthropicError as exc:
+            return {"ok": False, "error": f"Anthropic error: {type(exc).__name__}"}
+        return {"ok": True, "model": m.id}
 
 
 class OpenAICompatProvider:
-    """Minimal client for OpenAI-compatible /chat/completions servers (e.g. vLLM with guided JSON)."""
+    """Client for OpenAI-compatible /chat/completions servers: self-hosted (vLLM) or hosted APIs (e.g. Groq).
+
+    Output is always validated against the requested JSON Schema here, so a model that ignores the schema fails
+    this route (and routing falls back) instead of passing malformed data to a capability.
+    """
 
     kind = "openai_compat"
 
-    def __init__(self, model: str, base_url: str | None, api_key: str | None, settings: dict):
+    def __init__(self, model: str, base_url: str | None, api_key: str | None, settings: dict,
+                 label: str = "self-hosted model endpoint", require_key: bool = False):
         if not base_url:
-            raise ConfigurationError("OPENAI_COMPAT_BASE_URL is not set; the self-hosted profile is unavailable")
+            raise ConfigurationError(f"No base URL configured; the {label} profile is unavailable")
+        if require_key and not api_key:
+            raise ConfigurationError(f"No API key configured; the {label} profile is unavailable")
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self.label = label
         self.headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self.timeout = settings.get("timeout_seconds", 120)
 
+    def _post(self, body: dict) -> httpx.Response:
+        for attempt in range(2):
+            try:
+                r = httpx.post(f"{self.base_url}/chat/completions", json=body, headers=self.headers,
+                               timeout=self.timeout)
+            except httpx.HTTPError as exc:
+                raise ModelProviderError(f"Could not reach the {self.label}") from exc
+            # Free tiers rate-limit per minute: wait once if the server asks for a short pause.
+            wait = _retry_after_seconds(r) if r.status_code == 429 and attempt == 0 else None
+            if wait is None or wait > 10:
+                return r
+            time.sleep(wait)
+        return r
+
+    @staticmethod
+    def _error_text(r: httpx.Response) -> str:
+        try:  # provider error messages only (never request content)
+            return str((r.json().get("error") or {}).get("message", ""))[:200]
+        except Exception:  # noqa: BLE001
+            return ""
+
     def generate_structured(self, *, system: str, prompt: str, schema: dict, max_tokens: int) -> StructuredResult:
-        body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+        body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0, "messages": messages,
                 "response_format": {"type": "json_schema", "json_schema": {"name": "output", "schema": schema}}}
-        try:
-            r = httpx.post(f"{self.base_url}/chat/completions", json=body, headers=self.headers, timeout=self.timeout)
-        except httpx.HTTPError as exc:
-            raise ModelProviderError("Could not reach the self-hosted model endpoint") from exc
+        r = self._post(body)
+        if r.status_code == 400:  # model/server without json_schema support: JSON-object mode + schema in prompt
+            body["response_format"] = {"type": "json_object"}
+            body["messages"] = [{"role": "system", "content": system + "\n\nRespond with a single JSON object that "
+                                 "validates against this JSON Schema:\n" + json.dumps(schema)},
+                                {"role": "user", "content": prompt}]
+            r = self._post(body)
+        if r.status_code == 401:
+            raise ConfigurationError(f"The {self.label} rejected the API key")
+        if r.status_code == 429:
+            raise ModelProviderError(f"The {self.label} rate limit was reached")
         if r.status_code >= 400:
-            raise ModelProviderError(f"Self-hosted model endpoint returned {r.status_code}")
+            raise ModelProviderError(f"The {self.label} returned {r.status_code}: {self._error_text(r)}")
         payload = r.json()
         try:
-            data = json.loads(payload["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, json.JSONDecodeError) as exc:
-            raise ModelProviderError("Self-hosted model returned malformed output") from exc
+            choice = payload["choices"][0]
+            if choice.get("finish_reason") == "length":
+                raise ModelProviderError("Model output was truncated (max_tokens)")
+            data = json.loads(choice["message"]["content"])
+        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            raise ModelProviderError(f"The {self.label} returned malformed output") from exc
+        errors = sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: list(e.path))
+        if errors:
+            raise ModelProviderError("Model output did not match the required schema",
+                                     details={"errors": [e.message[:200] for e in errors[:5]]})
         usage = payload.get("usage") or {}
-        return StructuredResult(data, "openai_compat", self.model, usage.get("prompt_tokens", 0),
-                                usage.get("completion_tokens", 0))
+        return StructuredResult(data, "openai_compat", payload.get("model") or self.model,
+                                usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
 
     def health(self) -> dict:
-        r = httpx.get(f"{self.base_url}/models", headers=self.headers, timeout=10)
-        return {"ok": r.status_code < 400, "status_code": r.status_code}
+        try:
+            r = httpx.get(f"{self.base_url}/models", headers=self.headers, timeout=10)
+        except httpx.HTTPError:
+            return {"ok": False, "error": f"Could not reach the {self.label}"}
+        if r.status_code == 401:
+            return {"ok": False, "error": "API key rejected"}
+        if r.status_code >= 400:
+            return {"ok": False, "error": f"HTTP {r.status_code}"}
+        ids = {m.get("id") for m in (r.json().get("data") or [])}
+        if ids and self.model not in ids:
+            return {"ok": False, "error": f"Model {self.model} is not offered by this endpoint"}
+        return {"ok": True, "model": self.model}
+
+
+def _retry_after_seconds(r: httpx.Response) -> float | None:
+    try:
+        return max(0.0, float(r.headers.get("retry-after", "")))
+    except ValueError:
+        return None
+
+
+def _setting(name: str | None) -> str | None:
+    """Read a secret/setting by env-var name from the process env or backend/.env (via Settings)."""
+    if not name:
+        return None
+    return os.environ.get(name) or getattr(get_settings(), name.lower(), None)
 
 
 def build_provider(profile: ModelProfile) -> Provider:
     s = get_settings()
     if profile.provider == "deterministic":
         return DeterministicProvider(profile.model)
+    ps = profile.settings or {}
     if profile.provider == "anthropic":
-        key = os.environ.get(profile.secret_ref or "ANTHROPIC_API_KEY") or s.anthropic_api_key
-        return AnthropicProvider(profile.model, key, profile.settings or {})
+        return AnthropicProvider(profile.model, _setting(profile.secret_ref or "ANTHROPIC_API_KEY"), ps)
+    if profile.provider == "openai_compat" and ps.get("hosted"):  # third-party API, configured by env
+        return OpenAICompatProvider(_setting(ps.get("model_setting")) or profile.model,
+                                    _setting(ps.get("base_url_setting")), _setting(profile.secret_ref), ps,
+                                    label="hosted LLM API", require_key=True)
     if profile.provider == "openai_compat":
-        key = os.environ.get(profile.secret_ref) if profile.secret_ref else s.openai_compat_api_key
-        return OpenAICompatProvider(profile.model or s.openai_compat_model or "default",
-                                    (profile.settings or {}).get("base_url") or s.openai_compat_base_url, key,
-                                    profile.settings or {})
+        key = _setting(profile.secret_ref) if profile.secret_ref else s.openai_compat_api_key
+        return OpenAICompatProvider(s.openai_compat_model or profile.model or "default",
+                                    ps.get("base_url") or s.openai_compat_base_url, key, ps)
     raise ConfigurationError(f"Unknown provider '{profile.provider}'")
 
 

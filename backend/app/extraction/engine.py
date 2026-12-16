@@ -436,6 +436,40 @@ def ground_llm_values(sd: SchemaDef, text: str, llm_output: dict, *, source: dic
                             "ambiguous": ambiguous, "invalid": invalid, "method": "llm"}, sd)
 
 
+def combine_records(sd: SchemaDef, llm_rec: dict, rules_rec: dict) -> dict:
+    """Merge a grounded LLM record with the deterministic record of the same text.
+
+    Fields the model left empty (or returned ungrounded/invalid) are filled from the rules result with its own
+    provenance. Where both found a value and they disagree, the model's value is kept but marked uncertain and the
+    rules alternative is listed, so conflicts are surfaced instead of silently resolved. Nothing is invented: every
+    value in the result has a verbatim source quote.
+    """
+    rec = json.loads(json.dumps(llm_rec, default=str))
+    filled, conflicts = [], []
+    for f in sd.fields:
+        name = f["name"]
+        lv, rv = rec["data"].get(name), rules_rec["data"].get(name)
+        if rv in (None, "", []):
+            continue
+        if lv in (None, "", []):
+            rec["data"][name] = rv
+            rec["provenance"][name] = {**rules_rec["provenance"].get(name, {}), "filled_from": "rules"}
+            rec["ambiguous"] = [a for a in rec.get("ambiguous", []) if a["field"] != name]
+            rec["invalid"] = [i for i in rec.get("invalid", []) if i["field"] != name]
+            filled.append(name)
+        elif f["type"] != "list" and str(lv).strip().lower() != str(rv).strip().lower():
+            rec["provenance"].setdefault(name, {})["uncertain"] = True
+            rec.setdefault("ambiguous", []).append({
+                "field": name, "reason": "model and rules extraction disagree; model value kept, please confirm",
+                "candidates": [lv, rv], "blocking": False})
+            conflicts.append(name)
+    rec["method"] = "llm+rules"
+    rec["combination"] = {"filled_from_rules": filled, "conflicts": conflicts}
+    for k in ("complete", "missing_required", "uncertain_fields"):
+        rec.pop(k, None)
+    return finalize_record(rec, sd)
+
+
 def llm_output_schema(sd: SchemaDef) -> dict:
     props = {}
     for f in sd.fields:

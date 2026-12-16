@@ -19,6 +19,7 @@ os.environ["OBJECT_STORAGE_DIR"] = (_TMP / "objects").as_posix()
 os.environ["RUN_WORKER_IN_API"] = "false"
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["OPENAI_COMPAT_BASE_URL"] = ""
+os.environ["HOSTED_LLM_API_KEY"] = ""  # tests never call a real hosted model, even if backend/.env has a key
 os.environ["JWT_SECRET"] = "test-secret-not-for-production-0123456789abcdef"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

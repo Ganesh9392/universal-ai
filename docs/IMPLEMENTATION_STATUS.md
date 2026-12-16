@@ -21,12 +21,13 @@ Status legend:
 * **Capability gaps:** reported for unsupported types (translation, flights). Permission-only gaps are reported as denials.
 * **API:** auth, conversations, tasks, files, capabilities, knowledge, models, audit, approvals, patterns, evaluations, and the SSE stream (exercised live against uvicorn with the in-process worker).
 * **Frontend:** login, sidebar (search, rename, archive, delete), chat with attachments, inspector tabs, approval UI, and admin screens. Type-checked, built and covered by Playwright (Edge).
+* **Hosted LLM (Groq, `openai/gpt-oss-120b`):** interpretation, extraction and answers run through it for internal and confidential data. Evaluation passes 9/9 with it. It falls back to the rules engine on errors or rate limits.
 * **Persistence:** Alembic migration on SQLite. PostgreSQL DDL renders; there is no model drift.
 
 ## Implemented, untested here
 
 * **PostgreSQL runtime** and the **Docker Compose stack** (backend, worker, frontend/nginx, postgres, redis; profiles qdrant, minio, vllm). The Docker daemon was unavailable.
-* **Model providers:** the Anthropic adapter (`claude-opus-5-5`, adaptive thinking, structured output, server-side refusal fallbacks) and the OpenAI-compatible adapter (vLLM). No credentials or server were available, so every run used the labelled rules engine.
+* **Model providers:** the Anthropic adapter (`claude-opus-5-5`, adaptive thinking, structured output, server-side refusal fallbacks; no key available) and a self-hosted vLLM server (none available).
 * **Storage adapters:** the Qdrant vector store and S3/MinIO object storage (the S3 adapter needs `boto3`, which is not in `requirements.txt`).
 * **Standalone worker** (`python -m app.worker`). The same `Worker` class is tested in-process.
 * **Reschedule** capability (shares its code path with cancel; no dedicated test).
@@ -47,7 +48,7 @@ Status legend:
 ## Production gaps
 
 1. Run the Compose stack and the full test suite against PostgreSQL. Add a multi-worker concurrency test.
-2. Configure a real model profile. Then run the evaluation suite with that model and compare it against the rules baseline.
+2. Groq's free tier rate-limits within seconds under load. Use a paid tier or self-hosted model for sustained use, and extend the evaluation set beyond 9 cases before relying on model interpretation broadly.
 3. Add rate limiting, SSO, a secrets manager, malware scanning and OCR.
 4. Replace the sandbox connector with real provider connectors that implement the same interface: search/create/get/find_by_idempotency_key/cancel/reschedule.
 5. Add observability metrics and alerting. Define backup and retention for audit and evidence.

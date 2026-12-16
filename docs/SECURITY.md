@@ -22,7 +22,8 @@
 | Secrets | Only from env / `.env` (git-ignored). Model profiles store the env var name (`secret_ref`), never the key; production refuses default JWT secret / seed password | config |
 | Logging hygiene | JSON logs with key redaction; documents and patient records are not logged; audit stores hashes and counts, not content | `core/logging.py`, `files/service.py` |
 | Audit | Login, uploads/downloads/deletes, task create/denials, approvals, runs, capability and model changes, knowledge search/ingest | `GET /api/v1/audit` |
-| Sensitivity-based model routing | RESTRICTED data never routes to an external LLM | `test_restricted_data_never_routes_to_external_llm` |
+| Sensitivity-based model routing | RESTRICTED data never routes to an external LLM. Hosted APIs (Claude, Groq) are approved up to CONFIDENTIAL. Requests naming patients or HSS charts are classified RESTRICTED before interpretation | `test_restricted_data_never_routes_to_external_llm`, `test_model_gateway.py` |
+| Model output is never trusted blindly | Schema-validated; outcome types decided by the platform; extraction values need verbatim quotes | `test_model_gateway.py` |
 | HTTP hardening | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, CSP (nginx), sandboxed downloads with `Content-Disposition: attachment` | `api/deps.py`, `deploy/nginx.conf` |
 
 ## Data

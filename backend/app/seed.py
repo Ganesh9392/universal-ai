@@ -85,6 +85,12 @@ def seed_models(db: Session) -> None:
          ["intent", "planning", "extraction", "answer", "summarization"], "restricted", 5, None,
          {"note": "Self-hosted OpenAI-compatible endpoint (e.g. vLLM). Approved for restricted data because it runs "
                   "inside your infrastructure. Needs OPENAI_COMPAT_BASE_URL."}),
+        ("mp_hosted", "hosted-llm", "openai_compat", get_settings().hosted_llm_model,
+         ["intent", "planning", "extraction", "answer", "summarization"], "confidential", 8, "HOSTED_LLM_API_KEY",
+         {"hosted": True, "base_url_setting": "HOSTED_LLM_BASE_URL", "model_setting": "HOSTED_LLM_MODEL",
+          "timeout_seconds": 60,
+          "note": "Hosted OpenAI-compatible API (default: Groq). Third-party service: approved up to confidential "
+                  "data; NOT for restricted clinical data. Needs HOSTED_LLM_API_KEY."}),
         ("mp_claude", "claude-primary", "anthropic", "claude-opus-5-5",
          ["intent", "planning", "extraction", "answer", "summarization"], "confidential", 10, "ANTHROPIC_API_KEY",
          {"effort": "medium", "server_side_fallbacks": True,

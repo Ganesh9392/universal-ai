@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     openai_compat_base_url: str | None = None  # e.g. a vLLM server: http://localhost:8001/v1
     openai_compat_api_key: str | None = None
     openai_compat_model: str | None = None
+    # Hosted OpenAI-compatible API (e.g. Groq). A third-party service: approved up to CONFIDENTIAL only.
+    hosted_llm_base_url: str = "https://api.groq.com/openai/v1"
+    hosted_llm_api_key: str | None = None
+    hosted_llm_model: str = "openai/gpt-oss-120b"
     allow_deterministic_provider: bool = True
 
     # Runtime
